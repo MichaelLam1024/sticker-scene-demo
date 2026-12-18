@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>造景贴纸 · 世界规则试做</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .cell .cnt{position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:700;color:var(--soft)}
+  #wish{position:absolute;left:10px;right:10px;top:10px;z-index:6;background:rgba(255,250,242,.97);border-radius:14px;padding:10px 12px;
+    box-shadow:0 8px 20px rgba(60,40,20,.2);display:none}
+  #wish.show{display:block}
+  #wish h3{margin:0 0 6px;font-size:14px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+  #wish h3 button{border:0;background:#efe4d2;border-radius:8px;font-size:12px;padding:3px 8px;cursor:pointer}
+  #wish ul{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.8;color:var(--soft)}
+  #wish li.ok{color:#3f8f74;font-weight:700}
+  #done .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;color:#b4a28c;cursor:pointer;height:auto}
+  .tab{font-size:14px}
+  #levels{position:absolute;left:10px;right:10px;top:10px;z-index:7;background:rgba(255,250,242,.98);border-radius:14px;padding:10px 12px;box-shadow:0 8px 20px rgba(60,40,20,.2);display:none}
+  #levels.show{display:block}
+  #levels h3{margin:0 0 6px;font-size:14px;color:var(--accent)}
+  #levels ul{margin:0;padding:0;list-style:none}
+  #levels li{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:4px;background:#f6eedf;cursor:pointer;font-size:14px}
+  #levels li span{font-size:12px;color:var(--soft)}
+  #levels li.cur{outline:2px solid var(--accent)}
+  #levels li.lock{opacity:.55}
+  #levels .row{margin-top:6px;text-align:right}
+  #levels .row button{border:0;background:#efe4d2;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
+  #menu{position:fixed;z-index:70;display:none;background:#fffaf2;border-radius:12px;padding:6px;box-shadow:0 8px 20px rgba(60,40,20,.28);gap:6px;align-items:center}
+  #menu.show{display:flex}
+  #menu .nm{font-size:12px;color:var(--soft);padding:0 6px}
+  #menu button{border:0;background:#efe4d2;border-radius:9px;height:32px;padding:0 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  #menu button:last-child{background:var(--accent);color:#fff}
+  .obj.sel .inner{filter:url(#ps) drop-shadow(0 0 3px #e0684a)}
+  .ghost.hint{animation:pulse .8s ease-in-out infinite}
+  /* 夜色、光晕、特效、预览这些覆盖层不能挡住点击 */
+  #scene .nighttop,#scene .glows,#scene .fx,#scene .preview,#scene .spark,#scene .ghosts{pointer-events:none}
+  #share{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.55);display:none;align-items:center;justify-content:center;padding:20px}
+  #share.show{display:flex}
+  #share .box{background:var(--card);border-radius:18px;padding:14px;max-width:420px;width:100%;text-align:center}
+  #share img{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#f4ecdf}
+  #share p{font-size:12px;color:var(--soft);margin:8px 0}
+  #share .row{display:flex;gap:8px}
+  #share .row a,#share .row button{flex:1;height:40px;border:0;border-radius:12px;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+  #share .row a{background:var(--accent);color:#fff}
+  #share .row button{background:#efe4d2;color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <filter id="ghost" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="0.9" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="edge"/>
+      <feFlood flood-color="#a8916f" result="c1"/><feComposite in="c1" in2="edge" operator="in" result="edgeC"/>
+      <feFlood flood-color="#cdb999" flood-opacity=".32" result="c2"/><feComposite in="c2" in2="SourceAlpha" operator="in" result="fillC"/>
+      <feMerge><feMergeNode in="fillC"/><feMergeNode in="edgeC"/></feMerge>
+    </filter>
+    <filter id="ghostOk" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="edge"/>
+      <feFlood flood-color="#3f9e85" result="c1"/><feComposite in="c1" in2="edge" operator="in" result="edgeC"/>
+      <feFlood flood-color="#9fd9c6" flood-opacity=".4" result="c2"/><feComposite in="c2" in2="SourceAlpha" operator="in" result="fillC"/>
+      <feMerge><feMergeNode in="fillC"/><feMergeNode in="edgeC"/></feMerge>
+    </filter>
+    <filter id="ps" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#5b3b20" flood-opacity=".32"/></filter>
+    <filter id="neon" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+</svg>
+
+<div id="game">
+  <header>
+    <a class="back" href="index.html" aria-label="返回" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">‹</a>
+    <h1 id="title"></h1>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="scene-wrap">
+    <div class="basecard"><svg id="scene" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="ref" hidden><svg xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="wish"><h3>外婆的心愿 <button id="wishNew">换一组</button></h3><ul id="wishList"></ul></div>
+    <div id="levels"><h3>选关</h3><ul id="levelList"></ul><div class="row"><button id="sndBtn">声音：开</button></div></div>
+  </div>
+  <div class="tools" id="tools"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="drag"></div>
+<div id="toast"></div>
+<div id="done"><button class="x" id="doneClose">×</button><h2 id="doneTitle"></h2><p id="doneText"></p><div class="row" id="doneRow"></div></div>
+<div id="menu"></div>
+<div id="share"><div class="box"><img id="shareImg" alt="分享图"><p>手机上长按图片也能保存，再发给朋友</p>
+  <div class="row"><button id="shareClose">关闭</button><a id="shareSave">保存图片</a></div></div></div>
+
+<script src="js/lib.js"></script>
+<script src="js/sound.js"></script>
+<script src="scenes/farm.js"></script>
+<script src="scenes/camp.js"></script>
+<script src="scenes/tea.js"></script>
+<script src="art/farm/bundle.js"></script>
+<script src="worlds/farm-real.js"></script>
+<script src="worlds/farm.js"></script>
+<script src="js/world.js"></script>
+</body>
+</html>
